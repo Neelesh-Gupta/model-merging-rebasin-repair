@@ -1,0 +1,44 @@
+%%{init: {"flowchart": {"wrappingWidth": 300, "nodeSpacing": 35, "rankSpacing": 55}}}%%
+flowchart LR
+  subgraph TV["task vectors  τᵢ = θᵢ − θ₀"]
+    direction TB
+    T1["τ_rotated"]
+    T2["τ_inverted"]
+    T3["τ_blurred"]
+    T4["τ_shifted"]
+  end
+
+  subgraph DARE["DARE (optional first step)"]
+    direction TB
+    D1["drop each entry<br/>with probability p"] --> D2["rescale survivors<br/>by 1/(1−p)"]
+  end
+
+  subgraph TA["Task arithmetic"]
+    SUM["sum over tasks"]
+  end
+
+  subgraph TIES["TIES-Merging"]
+    direction TB
+    TR["Trim: keep top 20%<br/>by |value|"] --> EL["Elect sign<br/>per entry"] --> DM["average the<br/>agreeing entries"]
+  end
+
+  LAM["scale by λ<br/>(chosen on validation)"]
+  OUT(["θ_merged = θ₀ + λ · τ_merged"])
+
+  TV --> SUM
+  TV --> TR
+  TV -.-> D1
+  D2 -.-> SUM
+  D2 -.-> TR
+  SUM --> LAM
+  DM --> LAM
+  LAM ==> OUT
+
+  classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+  classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+  classDef action fill:#ffe8cc,stroke:#d9480f,color:#1a1a1a
+  classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+  class T1,T2,T3,T4 input
+  class SUM,TR,EL,DM,LAM process
+  class D1,D2 action
+  class OUT output

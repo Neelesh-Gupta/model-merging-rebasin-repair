@@ -1,0 +1,117 @@
+== part 1
+torch 2.13.0+cpu | device=cpu
+per set: train (55000, 784) | val (5000, 784) | test (10000, 784)
+
+== part 2
+test accuracy (%)      plain rotated inverted blurred shifted |  mean
+base                    97.3   80.0   83.0   93.7   87.1 |  88.2
+fine-tuned: rotated     65.0   95.7   70.2   47.0   77.0 |  71.0
+fine-tuned: inverted    93.3   70.9   95.6   83.3   84.0 |  85.4
+fine-tuned: blurred     95.8   65.0   75.9   97.0   87.4 |  84.2
+fine-tuned: shifted     95.4   67.7   43.3   89.2   96.2 |  78.4
+multi-task (all four)   95.0   95.4   95.7   96.3   95.3 |  95.5
+
+== part 3
+loss barrier (mean test loss over the five sets)
+  base       <-> rotated  : 0.0000
+  base       <-> inverted : 0.0000
+  base       <-> blurred  : 0.0000
+  base       <-> shifted  : 0.0000
+  rotated    <-> inverted : 0.0000
+  rotated    <-> blurred  : 0.0000
+  rotated    <-> shifted  : 0.0000
+  inverted   <-> blurred  : 0.0000
+  inverted   <-> shifted  : 0.0000
+  blurred    <-> shifted  : 0.0000
+  Part 1, two independently trained networks: 2.0277
+
+== part 4
+parameters: 466,698 | ||theta_0|| = 27.05
+  ||tau_rotated || = 3.467  (12.8% of ||theta_0||)
+  ||tau_inverted|| = 2.805  (10.4% of ||theta_0||)
+  ||tau_blurred || = 2.313  (8.5% of ||theta_0||)
+  ||tau_shifted || = 3.316  (12.3% of ||theta_0||)
+cosine similarity between task vectors
+             rotated  inverted   blurred   shifted
+rotated        1.000     0.047     0.013     0.034
+inverted       0.047     1.000     0.099     0.075
+blurred        0.013     0.099     1.000     0.069
+shifted        0.034     0.075     0.069     1.000
+off-diagonal: mean 0.056, max 0.099
+
+== part 5
+lambda chosen on validation: 0.2
+test accuracy (%)      plain rotated inverted blurred shifted |  mean
+base                    97.3   80.0   83.0   93.7   87.1 |  88.2
+task arithmetic         97.2   84.9   87.4   94.4   90.9 |  91.0
+naive average           96.9   85.4   87.5   94.0   91.3 |  91.0
+multi-task model        95.0   95.4   95.7   96.3   95.3 |  95.5
+share of each specialist's gain kept by the merge: rotated 31%, inverted 35%, blurred 22%, shifted 41%
+interference check: accuracy on task t (%)
+task       tau_t alone  + one other  + all others
+rotated           95.7         87.8          45.9
+inverted          95.6         53.0          30.5
+blurred           97.0         77.7          23.6
+shifted           96.2         91.6          59.7
+
+== part 6
+mean cosine between task vectors: plain-only base 0.022 | broad base 0.056
+test accuracy (%)      plain rotated inverted blurred shifted |  mean
+plain-only base         97.2   11.7    4.7   76.3    7.2 |  39.4
+task arithmetic         81.1   42.3    8.3   69.7   42.4 |  48.8
+(lambda = 0.4; broad-base task arithmetic for comparison: 91.0 mean)
+share of each specialist's gain kept by the merge: rotated 37%, inverted 4%, blurred -32%, shifted 40%
+interference check from the plain-only base: accuracy on task t (%)
+task       tau_t alone  + one other  + all others
+rotated           94.3         67.2          25.2
+inverted          91.6         27.4          12.0
+blurred           97.0         44.6           3.7
+shifted           94.3         64.7          29.8
+
+== part 7
+start: task-arithmetic model (lambda = 0.2); subtract mu * tau_inverted
+mu          plain   rotated  inverted   blurred   shifted
+0.00         97.2      84.9      87.4      94.4      90.9
+0.20         97.4      85.2      85.3      94.6      90.6
+0.40         97.2      85.5      82.0      94.3      90.1
+0.60         97.0      84.7      77.5      93.6      89.2
+1.00         95.7      81.1      60.5      90.3      85.0
+base model, for reference: inverted 83.0%
+
+== part 8
+entries kept per task: 20% | entries kept by 2+ tasks: 20.4% of all
+of those, tasks disagree in sign: 49.1%
+example entries    rotated  inverted   blurred   shifted    mean      TIES
+  #11405           -0.0189   -0.0049    0.0248    0.0162   0.0043    0.0205
+  #11433           -0.0158   -0.0058    0.0230    0.0145   0.0040    0.0187
+  #264588          -0.0202   -0.0189   -0.0071    0.0125  -0.0084   -0.0154
+  #237218           0.0145    0.0161   -0.0131    0.0124   0.0075    0.0143
+lambda chosen on validation: 0.5
+test accuracy (%)      plain rotated inverted blurred shifted |  mean
+task arithmetic         97.2   84.9   87.4   94.4   90.9 |  91.0
+TIES                    96.6   84.1   85.7   93.4   91.6 |  90.3
+
+== part 9
+unbiasedness, on tau_rotated (50 random masks per p)
+p       ||dare|| / ||tau||   theory  rel. error of mean   theory
+0.5                   1.41     1.41               0.141    0.141
+0.9                   3.16     3.16               0.424    0.424
+0.99                  9.97    10.00               1.406    1.407
+mean test accuracy over the five sets (%)
+p       DARE + task arith.   DARE + TIES
+0.0                   91.0          90.3
+0.5                   90.9          90.6
+0.9                   90.9          90.9
+0.99                  89.8          86.5
+
+== part 10
+test accuracy (%)      plain rotated inverted blurred shifted |  mean
+base                    97.3   80.0   83.0   93.7   87.1 |  88.2
+specialists*            97.3   95.7   95.6   97.0   96.2 |  96.3
+multi-task model        95.0   95.4   95.7   96.3   95.3 |  95.5
+naive average           96.9   85.4   87.5   94.0   91.3 |  91.0
+task arithmetic         97.2   84.9   87.4   94.4   90.9 |  91.0
+TIES                    96.6   84.1   85.7   93.4   91.6 |  90.3
+DARE(0.9) + TA          97.0   84.7   87.9   94.1   91.0 |  90.9
+DARE(0.9) + TIES        96.8   85.0   87.5   93.6   91.4 |  90.9
+* each fine-tune on its own task; the base model on plain digits
