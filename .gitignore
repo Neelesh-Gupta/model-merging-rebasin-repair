@@ -1,0 +1,5 @@
+__pycache__/
+.ipynb_checkpoints/
+media/
+# MNIST is downloaded here on first run
+data/

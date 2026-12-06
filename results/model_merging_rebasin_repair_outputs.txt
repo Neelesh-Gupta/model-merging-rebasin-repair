@@ -1,0 +1,49 @@
+== part 1
+torch 2.13.0+cpu | device=cpu
+train (60000, 784) | test (10000, 784)
+
+== part 2
+model A: test loss 0.1030 | test acc 96.87%
+model B: test loss 0.0935 | test acc 97.19%
+parameters per model: 466,698
+cosine(theta_A, theta_B) = 0.0039
+
+== part 3
+midpoint (alpha=0.5): test loss 2.1260 | test acc 67.92%
+loss barrier  B = 2.0277
+error barrier   = 29.11% (accuracy points lost above the chord)
+
+== part 4
+hidden units moved to a new slot:   99.7%
+cosine(theta_B, shuffled theta_B):  0.0069
+max |logit difference| on test set: 1.34e-05
+test acc original / shuffled:       97.19% / 97.19%
+functionally identical copies of one net: (256!)^5 ~ 10^2535
+
+== part 5
+cosine(theta_A, P theta_B) per sweep: 0.004 -> 0.202 -> 0.225 -> 0.229 -> 0.234 -> 0.238 -> 0.241 -> 0.242 -> 0.243 -> 0.243 -> 0.244 -> 0.244 -> 0.244 -> 0.245 -> 0.245 -> 0.245 -> 0.245 -> 0.246 -> 0.246 -> 0.246
+aligned B still computes the same function: test acc 97.19%
+midpoint test acc: naive 67.92% -> aligned 95.80%
+loss barrier:      naive 2.0277 -> aligned 0.2145
+
+== part 6
+layer | mean rho (A vs P·B) | one-layer prediction | measured (aligned) | measured (naive)
+  1   |       0.619         |        0.900         |       0.900        |      0.735
+  2   |       0.503         |        0.868         |       0.766        |      0.355
+  3   |       0.511         |        0.871         |       0.680        |      0.169
+  4   |       0.441         |        0.852         |       0.580        |      0.085
+  5   |       0.457         |        0.857         |       0.486        |      0.043
+
+== part 7
+std ratio per layer after REPAIR: 1.000 1.000 1.000 1.000 1.000
+method            | loss barrier | midpoint acc
+naive             |    2.0277    |   67.92%
+naive + REPAIR    |    0.4008    |   90.28%
+aligned           |    0.2145    |   95.80%
+aligned + REPAIR  |    0.0168    |   96.60%
+
+== part 8
+pair                             | acc 1 / acc 2   | cosine | loss barrier | midpoint acc
+independent (cell 3)             | 96.87% / 97.19% | 0.004  |    2.0277    |   67.92%
+same init, different data order  | 97.02% / 96.79% | 0.847  |    0.0143    |   96.93%
+spawned after 1 shared epoch     | 97.67% / 97.37% | 0.962  |    0.0000    |   97.76%
